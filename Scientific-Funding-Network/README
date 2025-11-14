@@ -1,0 +1,232 @@
+# ScienceFund DAO
+
+A decentralized research funding platform built on the Stacks blockchain that democratizes scientific research funding through community governance, milestone-based funding, and transparent proposal evaluation.
+
+## Overview
+ScienceFund DAO enables researchers to submit funding proposals, communities to vote on research initiatives, and facilitates transparent fund distribution through milestone-based releases. The platform combines reputation-weighted voting with democratic governance to ensure quality research receives funding.
+
+## Key Features
+###  Research Proposal Management
+- Submit detailed research proposals with comprehensive project information
+- Define multiple project milestones with allocated funding
+- Track proposal status through complete lifecycle (active → passed/rejected → funded → completed)
+- Security deposits required to prevent spam proposals
+
+###  Democratic Voting System
+- Reputation-weighted voting power for experienced members
+- Transparent vote recording for accountability
+- Configurable voting periods and quorum requirements
+- Anti-duplicate vote protection
+
+###  Treasury & Funding Distribution
+- Community-funded treasury for research grants
+- Milestone-based fund releases to ensure accountability
+- Track member contributions and reward participation
+- Emergency withdrawal capabilities for administrators
+
+###  Membership & Reputation
+- Member registration and profile management
+- Reputation system rewarding active participation
+- Verified researcher profiles with institutional affiliations
+- Reputation-to-voting-power conversion
+
+## Smart Contract Architecture
+### Core Data Structures
+
+**Research Proposals**
+- Comprehensive metadata (title, description, funding amount, category)
+- Vote tallies and voter participation tracking
+- Milestone progress monitoring
+- Status management through proposal lifecycle
+
+**Member Profiles**
+- Reputation score accumulation
+- Contribution tracking
+- Registration timestamps
+- Verified researcher status
+
+**Project Milestones**
+- Detailed descriptions
+- Funding allocations
+- Completion status and timestamps
+
+**Verified Researchers**
+- Professional credentials
+- Institutional affiliations
+- Research specializations
+- Publication counts
+
+### Constants & Configuration
+
+```clarity
+Minimum Proposal Deposit: 1 STX (1,000,000 microSTX)
+Default Voting Period: 1,440 blocks (~10 days)
+Required Quorum: 51% participation
+Base Voting Power: 1
+Reputation → Voting Power: 100:1 ratio
+```
+
+### Reputation Rewards
+- Voting Participation: 10 points
+- Milestone Achievement: 50 points
+- Researcher Verification: 100 points
+
+## Main Functions
+### Membership Functions
+
+**`register-as-dao-member`**
+- Registers a new member in the DAO
+- Creates initial member profile with zero reputation
+
+**`create-researcher-profile`**
+```clarity
+(create-researcher-profile 
+  (researcher-full-name (string-ascii 50))
+  (institution-affiliation (string-ascii 100))
+  (research-domains (string-ascii 200)))
+```
+- Establishes verified researcher credentials
+- Links institutional affiliation
+
+### Proposal Functions
+
+**`create-research-proposal`**
+```clarity
+(create-research-proposal
+  (project-title (string-ascii 100))
+  (project-description (string-ascii 500))
+  (funding-amount-requested uint)
+  (research-category (string-ascii 50))
+  (total-milestones-planned uint))
+```
+- Submits new research proposal
+- Requires security deposit
+- Initiates voting period
+
+**`add-project-milestone`**
+```clarity
+(add-project-milestone
+  (proposal-id uint)
+  (milestone-index uint)
+  (milestone-description (string-ascii 200))
+  (milestone-funding-amount uint))
+```
+- Defines project milestones with funding allocation
+- Must be called by proposal creator during active status
+
+### Voting Functions
+**`submit-vote-on-proposal`**
+```clarity
+(submit-vote-on-proposal
+  (proposal-id uint)
+  (vote-in-favor bool))
+```
+- Cast vote with reputation-weighted power
+- Awards reputation points for participation
+- Prevents duplicate voting
+
+**`finalize-proposal-outcome`**
+- Determines proposal pass/fail based on votes and quorum
+- Automatically updates proposal status
+- Refunds deposit for rejected proposals
+
+### Funding Functions
+**`release-approved-funding-to-researcher`**
+- Distributes approved funding from treasury
+- Updates treasury balance
+- Changes proposal status to "funded"
+
+**`complete-project-milestone`**
+- Marks milestone as completed
+- Tracks completion timestamps
+- Awards reputation for achievement
+- Automatically marks project as complete when all milestones done
+
+**`add-funds-to-dao-treasury`**
+```clarity
+(add-funds-to-dao-treasury (contribution-amount uint))
+```
+- Contribute STX to research treasury
+- Tracks member contributions
+- Awards reputation based on contribution amount
+
+### Administrative Functions (Admin Only)
+**`update-voting-period-duration`**
+- Adjusts voting period length (1 block to ~1 year)
+
+**`update-proposal-deposit-amount`**
+- Modifies security deposit requirement (0.01 to 100 STX)
+
+**`update-quorum-threshold`**
+- Changes required participation percentage (0-100%)
+
+**`verify-researcher-credentials`**
+- Officially verifies researcher institutional status
+- Awards verification reputation bonus
+
+**`emergency-withdraw-from-treasury`**
+- Emergency fund withdrawal capability
+- Admin override for critical situations
+
+## Read-Only Functions
+- `get-proposal-details-by-id` - Retrieve full proposal information
+- `get-member-profile-by-address` - Get member profile and reputation
+- `get-vote-record-by-proposal-and-voter` - View individual vote records
+- `get-current-treasury-balance-microstx` - Check available funding
+- `calculate-member-voting-power-by-address` - Calculate voting power
+- `get-milestone-details-by-proposal-and-index` - View milestone status
+- `get-researcher-profile-by-address` - Get researcher credentials
+- `check-if-proposal-passed-by-id` - Check if proposal met passing criteria
+
+## Error Codes
+| Code | Description |
+|------|-------------|
+| 100 | Unauthorized - Admin access required |
+| 101 | Resource not found in registry |
+| 102 | Unauthorized - Member access required |
+| 103 | Invalid funding amount provided |
+| 104 | Voting period has expired |
+| 105 | Voting period still active |
+| 106 | Duplicate vote not allowed |
+| 107 | Insufficient treasury balance |
+| 108 | Proposal not in funded state |
+| 109 | Milestone not found in project |
+| 110 | Milestone already completed |
+| 111 | Invalid proposal parameters |
+| 112 | Member already registered |
+| 113 | Insufficient voting power available |
+| 114 | Invalid input data format |
+
+## Security Features
+- **Input Validation**: Comprehensive string and numeric validation for all inputs
+- **Access Control**: Role-based permissions (admin, member, proposal creator)
+- **Duplicate Prevention**: Prevents duplicate votes and registrations
+- **Deposit System**: Security deposits discourage spam proposals
+- **State Verification**: Strict status checks for all state transitions
+
+## Typical Workflow
+1. **Researcher Registration**
+   - Register as DAO member
+   - Create researcher profile with credentials
+   - Optional: Get verified by administrator
+
+2. **Proposal Submission**
+   - Submit research proposal with deposit
+   - Define project milestones
+   - Voting period begins automatically
+
+3. **Community Voting**
+   - Members cast weighted votes
+   - Build reputation through participation
+   - Voting period ends after configured duration
+
+4. **Proposal Finalization**
+   - Anyone can finalize after voting period
+   - Passed proposals marked for funding
+   - Rejected proposals return deposits
+
+5. **Funding & Execution**
+   - Release approved funding to researcher
+   - Complete milestones progressively
+   - Earn reputation for achievements
+   - Project marked complete when all milestones done
